@@ -1,0 +1,7 @@
+{"annotator":"human:handbook","series":"pbc_mpr","period":"2026Q3","base_period":"2026Q2","against":"prev","comparison_id":1387,"aligner":"align_v6","guide":"f8f07d82","run":"rewrite_class_sample","batch":"2026Q3__bad","created":"2026-11-23T12:00:00+00:00"}
+{"group":"1103>470","sentence_type":"数据叙述","label":"substantive","where":[],"direction":"看不出","flip":null,"basis":"实质改写没有写改在哪","confidence":"high"}
+{"group":"1124>494","sentence_type":"数据叙述","label":"rewording","where":["数据口径"],"direction":null,"flip":null,"basis":"措辞不该写改在哪","confidence":"high"}
+{"group":"750>165","sentence_type":"已做事项","label":"substantive","where":["数据口径"],"direction":"看不出","flip":null,"basis":"依据写得太长依据写得太长依据写得太长依据写得太长依据写得太长依据写得太长","confidence":"high"}
+{"group":"1>2","sentence_type":"已做事项","label":"rewording","where":[],"direction":null,"flip":null,"basis":"这个组不存在","confidence":"high"}
+{"group":"1106>473","sentence_type":"数据叙述","label":"rewording","where":[],"direction":null,"flip":null,"basis":"同一组写了两次","confidence":"high"}
+{"group":"1106>473","sentence_type":"数据叙述","label":"rewording","where":[],"direction":null,"flip":null,"basis":"同一组写了两次","confidence":"high"}

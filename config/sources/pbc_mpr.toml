@@ -1,0 +1,39 @@
+# 人民银行 · 中国货币政策执行报告
+# 本目录是“已生效”的来源配置，爬虫只读这里。
+# Agent 的修改建议写在 Data Fetch/proposals/，人工审核后再合并进来。
+
+code = "pbc_mpr"                          # 必须与文件名一致；也用作状态文件名
+name = "人民银行-货币政策执行报告"          # 写入 source.name（唯一）
+channel = "官网栏目"
+base_url = "https://www.pbc.gov.cn"
+allowed_hosts = ["www.pbc.gov.cn"]        # 只抓这些域名下的链接；入库时也按它校验
+series_code = "pbc_mpr"                   # 对应 config/series/pbc_mpr.toml（系列名称、频率）
+min_interval_seconds = 3                  # 同一域名两次请求的最小间隔（秒）
+
+[list]
+# 栏目首页一页列出 2001 年以来的全部报告，不用翻页
+urls = ["https://www.pbc.gov.cn/zhengcehuobisi/125207/125227/125957/index.html"]
+item_selector = "td.unline.bgdian"        # 每条记录的容器
+link_selector = "a[istitle=true]"         # 容器内的标题链接
+date_selector = "span.hui12"              # 容器内的发布日期
+title_pattern = "季度中国货币政策执行报告$"  # 正则；过滤掉“简介”等非报告条目
+
+[detail]
+attachment_selector = "a[href$='.pdf' i]"
+expect_attachments = true                 # 报告页必须带 PDF：没找齐、下载不对就不交付，留着下次抓取再试
+# main_attachment = "全文"                 # 一页有几个附件时，正文附件的链接文字或地址要匹配这个正则（现在每页只有一个 PDF，不用配）
+
+# 复查：发布 days 天以内的条目（加上最近两条）每 every_hours 小时核对一次，附件地址或内容变了就另交付一份
+# [recheck]
+# days = 45
+# every_hours = 24
+
+# 解析阶段：如何从详情页 + 附件生成 document
+[document]
+text_from = "attachment"                  # 正文取自附件（经 MinerU 清洗）；详情页只取元数据
+doc_type = "报告"
+level = "中央"
+issuers = ["中国人民银行"]                 # 第一个为主办机关
+title_pattern = '(?P<year>\d{4})年第(?P<quarter>[一二三四])季度中国货币政策执行报告'  # 从标题解析所属期间
+published_meta = "PubDate"                # 详情页 <meta name="PubDate">，只到日期
+skip_pages = 1                            # 最多跳过前 1 页，且只在它像封面 / 署名页时才跳（2001 年的报告第 1 页就是正文）

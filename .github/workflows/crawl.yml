@@ -1,0 +1,85 @@
+# 定时抓取：只跑 fetcher.crawl（不连数据库、不用大模型），把新抓到的原始文件、清单和已抓状态
+# 在同一个提交里放进 crawl-data 分支。入库和解析在本机做：python pipeline.py。
+# 一份报告一个交付：附件没齐或下载不对的不交付，记在 state/*.pending.json，下次运行接着试；同一次里别的照常交付。
+# 抓取出错（网站改版、选择器失效、网络不通、待重试超过 24 小时）时任务失败，GitHub 会给仓库所有者发邮件；
+# 已经成功的条目仍会提交。
+name: crawl
+
+on:
+  # 定时只在默认分支 main 上生效。要停掉定时，注释掉下面两行并合并到 main。
+  schedule:
+    - cron: "17 0-14 * * *"    # 北京时间每天 08:17–22:17，每小时一次（GitHub 的定时可能晚几十分钟或漏跑）
+  workflow_dispatch:
+    inputs:
+      source:
+        description: "只抓这个来源（留空 = 全部）"
+        required: false
+      limit:
+        description: "每个来源最多抓几条新条目（留空 = 不限；填了就不复查）"
+        required: false
+      recheck:
+        description: "复查最近发布的条目：auto 按间隔 / force 全部复查 / off 不复查"
+        required: false
+        default: auto
+        type: choice
+        options: [auto, force, "off"]
+      refetch:
+        description: "另外核对标题匹配这个正则的已交付条目，如 2025年第四季度（留空 = 不用）"
+        required: false
+
+permissions:
+  contents: write                 # 往 crawl-data 分支提交
+
+concurrency:
+  group: crawl
+  cancel-in-progress: false
+
+jobs:
+  crawl:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: 代码
+        uses: actions/checkout@v4
+        with:
+          path: code
+      - name: 数据分支
+        uses: actions/checkout@v4
+        with:
+          ref: crawl-data
+          path: data
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: 依赖（抓取只用到 requests 和 beautifulsoup4）
+        run: grep -E '^(requests|beautifulsoup4)==' code/requirements.txt | xargs pip install --quiet
+      - name: 抓取
+        id: crawl
+        working-directory: code
+        env:
+          POLICY_DATA_DIR: ${{ github.workspace }}/data
+          DATA_FETCH_DIR: ${{ runner.temp }}/fetch      # 运行报告不进数据分支，出错时作为附件上传
+          SOURCE: ${{ inputs.source }}
+          LIMIT: ${{ inputs.limit }}
+          RECHECK: ${{ inputs.recheck || 'auto' }}
+          REFETCH: ${{ inputs.refetch }}
+        run: |
+          args=(--recheck "$RECHECK")
+          [ -n "$SOURCE" ] && args+=(--source "$SOURCE")
+          [ -n "$LIMIT" ] && args+=(--limit "$LIMIT")
+          [ -n "$REFETCH" ] && args+=(--refetch "$REFETCH")
+          set +e
+          python -m fetcher.crawl "${args[@]}"
+          echo "exit=$?" >> "$GITHUB_OUTPUT"
+      - name: 提交新文件
+        run: bash code/deploy/commit_crawl.sh data
+      - name: 出错时上传运行报告
+        if: steps.crawl.outputs.exit != '0'
+        uses: actions/upload-artifact@v4
+        with:
+          name: crawl-reports
+          path: ${{ runner.temp }}/fetch/reports
+          if-no-files-found: ignore
+      - name: 抓取出错则任务失败
+        if: steps.crawl.outputs.exit != '0'
+        run: exit 1

@@ -1,0 +1,162 @@
+# 重点盯防的表述（同步到 phrase 表）
+# 规则：写完整的固定说法，避免被否定句误匹配（写“不搞大水漫灌”而不是“大水漫灌”）。
+# exclude：包含本表述、但意思不同的说法，匹配前先从句子里去掉
+#          （如“构建科学稳健的货币政策体系”讲制度建设，不是立场表态）。
+# polarity：1 偏松 / 0 中性 / -1 偏紧。以下取值是初始判断，请按你的研究口径修改。
+# 修改后运行：.venv/bin/python -m analysis.phrases
+# 匹配时忽略引号（写“不搞大水漫灌”即可匹配原文的 不搞“大水漫灌”）。
+
+# 这些类别在时间线上只统计内容摘要和展望部分（货币政策趋势 / 预测和展望），不含专栏，
+# 避免回顾历史的说法（“到1996年底，适度从紧的货币政策收到明显成效”）被算成当期立场。--everywhere 统计全文。
+outlook_only = ["stance"]
+
+[[phrase]]
+text = "适度宽松的货币政策"
+category = "stance"
+polarity = 1
+
+[[phrase]]
+text = "稳健的货币政策"
+category = "stance"
+polarity = 0
+exclude = ["稳健的货币政策体系"]
+
+[[phrase]]
+text = "稳健中性"
+category = "stance"
+polarity = 0
+
+[[phrase]]
+text = "从紧的货币政策"
+category = "stance"
+polarity = -1
+
+[[phrase]]
+text = "适度从紧"
+category = "stance"
+polarity = -1
+
+[[phrase]]
+text = "支持性的货币政策立场"
+category = "stance"
+polarity = 1
+
+[[phrase]]
+text = "灵活适度"
+category = "stance"
+polarity = 0
+
+[[phrase]]
+text = "精准有力"
+category = "stance"
+polarity = 0
+
+[[phrase]]
+text = "松紧适度"
+category = "stance"
+polarity = 0
+
+[[phrase]]
+text = "不搞大水漫灌"
+category = "stance"
+polarity = -1
+
+[[phrase]]
+text = "管好货币供给总闸门"
+category = "stance"
+polarity = -1
+
+[[phrase]]
+text = "加大逆周期调节力度"
+category = "stance"
+polarity = 1
+
+[[phrase]]
+text = "逆周期调节"
+category = "stance"
+polarity = 1
+
+[[phrase]]
+text = "跨周期调节"
+category = "stance"
+polarity = 0
+
+[[phrase]]
+text = "保持流动性合理充裕"
+category = "liquidity"
+polarity = 0
+
+[[phrase]]
+text = "保持流动性充裕"
+category = "liquidity"
+polarity = 1
+
+[[phrase]]
+text = "流动性合理充裕"
+category = "liquidity"
+polarity = 0
+
+[[phrase]]
+text = "降低存款准备金率"
+category = "instrument"
+polarity = 1
+
+[[phrase]]
+text = "下调存款准备金率"
+category = "instrument"
+polarity = 1
+
+[[phrase]]
+text = "上调存款准备金率"
+category = "instrument"
+polarity = -1
+
+[[phrase]]
+text = "社会综合融资成本稳中有降"
+category = "rates"
+polarity = 1
+
+[[phrase]]
+text = "社会综合融资成本低位运行"
+category = "rates"
+polarity = 1
+
+[[phrase]]
+text = "推动社会综合融资成本下降"
+category = "rates"
+polarity = 1
+
+[[phrase]]
+text = "保持宏观杠杆率基本稳定"
+category = "target"
+polarity = -1
+
+[[phrase]]
+text = "同经济增长、价格总水平预期目标相匹配"
+category = "target"
+polarity = 0
+
+[[phrase]]
+text = "同名义经济增速基本匹配"
+category = "target"
+polarity = 0
+
+[[phrase]]
+text = "物价合理回升"
+category = "target"
+polarity = 1
+
+[[phrase]]
+text = "防止汇率超调"
+category = "fx"
+polarity = 0
+
+[[phrase]]
+text = "保持人民币汇率在合理均衡水平上的基本稳定"
+category = "fx"
+polarity = 0
+
+[[phrase]]
+text = "坚决守住不发生系统性金融风险的底线"
+category = "risk"
+polarity = 0

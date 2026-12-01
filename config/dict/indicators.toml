@@ -1,0 +1,399 @@
+# 核心指标表：用正则直接在报告原文里逐期查“报没报”（analysis/presence.py）。人工维护，改了以后运行
+#   .venv/bin/python -m analysis.signals run
+# 匹配范围：执行报告全文（含专栏），除去“世界经济金融形势”一节；匹配前先去掉句内空白（旧 PDF 有“8. 9”这种断字）。
+#
+# key         指标名（唯一）
+# group       分组，只用来排列
+# kind        growth 增速 / flow 新增额同比 / price 价格（隔一两个分句才给数、“持平”也算报了）/ level 水平值
+# patterns    指标名的正则，几个写法任一
+# not_before  紧挨在指标名前面的这些字不要（“民间”+“固定资产投资”不是总量）
+# only_after  指标名必须在分句开头（。，；：、（ 之后），或紧跟在这些字后面（“集成电路制造业投资”不算“制造业投资”）
+# also        同一指标的另一类写法（kind、patterns、not_before、only_after 同上）
+# regex       整条写死的正则（上面几类都套不上时用）
+# names       候选层用：归一后的名字等于这些的，以核心层为准，不再进候选
+# note        口径说明
+
+# ---------------- 总量 ----------------
+[[indicator]]
+key = "GDP"
+group = "总量"
+kind = "growth"
+patterns = ["国内生产总值", "GDP"]
+not_before = ["名义", "美国", "区", "本", "国"]
+names = ["GDP"]
+note = "实际增速；美国、欧元区、日本等的不算"
+
+[[indicator]]
+key = "规上工业增加值"
+group = "总量"
+kind = "growth"
+patterns = ["规模以上工业增加值", "工业增加值"]
+names = ["规上工业增加值", "工业增加值"]
+
+[[indicator]]
+key = "服务业增加值"
+group = "总量"
+kind = "growth"
+patterns = ["服务业增加值", "第三产业增加值"]
+names = ["服务业增加值", "第三产业增加值"]
+
+[[indicator]]
+key = "规上工业企业利润"
+group = "总量"
+kind = "growth"
+patterns = ["工业企业(?:实现)?利润(?:总额)?"]
+not_before = ["船舶", "私营", "国有控股"]
+names = ["规上工业企业利润", "工业企业利润"]
+
+# ---------------- 消费、收入 ----------------
+[[indicator]]
+key = "社消零售"
+group = "消费"
+kind = "growth"
+patterns = ["社会消费(?:品)?(?:商品和服务)?零售总额"]
+names = ["社消零售"]
+note = "2026Q2 起叫“社会消费品商品和服务零售总额”"
+
+[[indicator]]
+key = "居民人均可支配收入"
+group = "消费"
+kind = "growth"
+patterns = ["居民(?:家庭)?人均可支配收入"]
+note = "只报城镇、农村的期也算"
+
+# ---------------- 投资 ----------------
+[[indicator]]
+key = "固定资产投资"
+group = "投资"
+kind = "growth"
+patterns = ["固定资产投资(?:总额|完成额)?(?!价格|资金|占)"]
+not_before = ["民间", "技术产业", "制造业", "民生", "城镇", "农村", "及其他", "类型", "个体", "行业", "经济"]
+names = ["固定资产投资"]
+note = "全国总量；民间、城镇、农村、分行业和分经济类型的不算"
+
+[[indicator]]
+key = "民间投资"
+group = "投资"
+kind = "growth"
+patterns = ["民间(?:固定资产)?投资"]
+regex = ["制造业投资和民间投资增速[^。；]{0,40}分别(?:同比)?增长\\d"]
+
+[[indicator]]
+key = "房地产开发投资"
+group = "投资"
+kind = "growth"
+patterns = ["房地产开发(?:完成)?投资"]
+names = ["房地产开发投资"]
+
+[[indicator]]
+key = "基建投资"
+group = "投资"
+kind = "growth"
+patterns = ["基础设施(?:建设)?投资"]
+names = ["基础设施投资"]
+
+[[indicator]]
+key = "制造业投资"
+group = "投资"
+kind = "growth"
+patterns = ["制造业投资(?!占)"]
+only_after = ["半年", "季度", "年", "其中", "领域看", "来看", "月"]
+regex = ["制造业投资和民间投资增速[^。；]{0,40}分别(?:同比)?增长\\d"]
+note = "全部制造业；高技术、高耗能、分行业的和对外投资的不算"
+
+# ---------------- 外贸、外资 ----------------
+[[indicator]]
+key = "进出口总额"
+group = "外贸外资"
+kind = "growth"
+patterns = ["进出口(?:总额|总值|额)?(?!相抵)"]
+not_before = ["口径的货物"]
+only_after = ["货物", "外贸", "半年", "季度", "年", "我国", "月", "其中", "计价的货物", "计价"]
+note = "货物贸易总额；服务贸易、一般贸易、民营企业、分国家和分产品的不算"
+
+[[indicator]]
+key = "出口"
+group = "外贸外资"
+kind = "growth"
+patterns = ["出口(?:总额|总值|金额|额)?"]
+only_after = ["货物", "半年", "季度", "年", "我国", "月", "其中", "计价", "外贸"]
+note = "货物出口总额；服务出口、分企业、分国家和分产品的不算"
+
+[[indicator]]
+key = "实际使用外资"
+group = "外贸外资"
+kind = "growth"
+patterns = ["实际(?:使用|利用)外(?:资|商直接投资)(?:金额)?(?!的)"]
+not_before = ["业", "占全国", "产"]
+names = ["实际使用外资"]
+note = "全国总量；高技术产业、制造业的不算"
+
+# ---------------- 价格 ----------------
+[[indicator]]
+key = "CPI"
+group = "价格"
+kind = "price"
+patterns = ["居民消费价格(?:总水平|指数)?", "CPI"]
+not_before = ["核心", "美国", "区", "英国", "日本"]
+names = ["CPI"]
+
+[[indicator]]
+key = "核心CPI"
+group = "价格"
+kind = "price"
+patterns = ["核心CPI", "不包括食品和能源[^，。；]{0,10}"]
+
+[[indicator]]
+key = "食品价格"
+group = "价格"
+kind = "price"
+patterns = ["食品价格"]
+not_before = ["非"]
+names = ["食品价格", "食品"]
+
+[[indicator]]
+key = "非食品价格"
+group = "价格"
+kind = "price"
+patterns = ["非食品价格"]
+names = ["非食品价格", "非食品"]
+
+[[indicator]]
+key = "PPI"
+group = "价格"
+kind = "price"
+patterns = ["工业(?:生产者|品)出厂价格(?:指数)?", "PPI(?!RM)"]
+names = ["PPI"]
+
+[[indicator]]
+key = "CGPI"
+group = "价格"
+kind = "price"
+patterns = ["企业商品价格(?:指数)?", "CGPI"]
+names = ["CGPI"]
+
+[[indicator]]
+key = "70城房价"
+group = "价格"
+kind = "level"
+regex = ["70个大中城市[^。]{0,60}\\d"]
+
+# ---------------- 财政 ----------------
+[[indicator]]
+key = "一般公共预算收入"
+group = "财政"
+kind = "growth"
+patterns = ["公共(?:财政|预算)收入", "财政收入"]
+not_before = ["地方", "中央", "地方本级", "中央一般", "地方一般", "本级"]
+
+[[indicator]]
+key = "一般公共预算支出"
+group = "财政"
+kind = "growth"
+patterns = ["公共(?:财政|预算)支出", "财政支出"]
+not_before = ["地方", "中央", "中央一般", "地方一般", "本级"]
+
+[[indicator]]
+key = "税收收入"
+group = "财政"
+kind = "growth"
+patterns = ["税收收入"]
+not_before = ["非"]
+
+[[indicator]]
+key = "土地出让收入"
+group = "财政"
+kind = "growth"
+patterns = ["土地(?:使用权)?出让收入"]
+
+# ---------------- 货币、社融 ----------------
+[[indicator]]
+key = "M2"
+group = "货币"
+kind = "growth"
+patterns = ["广义货币(?:供应量)?", "M2"]
+names = ["M2"]
+
+[[indicator]]
+key = "M1"
+group = "货币"
+kind = "growth"
+patterns = ["狭义货币(?:供应量)?", "M1"]
+names = ["M1"]
+
+[[indicator]]
+key = "社融存量"
+group = "货币"
+kind = "growth"
+patterns = ["社会融资规模存量"]
+names = ["社会融资规模存量"]
+
+[[indicator]]
+key = "社融增量同比"
+group = "货币"
+kind = "flow"
+patterns = ["社会融资规模(?:增量|为|增量累计)"]
+regex = ["^(?:全年|上半年|前三季度|[一二三四]季度|第[一二三四]季度)增量(?:累计)?为[^。；]{0,20}(?:同比|比上年(?:同期)?|较上年同期)[^，。；]{0,4}[多少]\\d"]
+names = ["社会融资规模", "社会融资规模增量"]
+note = "紧跟在“社会融资规模存量为……”之后的“全年增量为19.26万亿元，比上年少3.14万亿元”也算（2018Q4）"
+
+# ---------------- 信贷 ----------------
+[[indicator]]
+key = "人民币贷款余额增速"
+group = "信贷"
+kind = "growth"
+patterns = ["人民币(?:各项)?贷款(?:余额)?"]
+names = ["人民币贷款"]
+
+[[indicator]]
+key = "人民币贷款新增同比"
+group = "信贷"
+kind = "flow"
+patterns = ["人民币(?:各项)?贷款(?:比年初)?(?:增加|余额)"]
+note = "社融里“对实体经济发放的人民币贷款”的新增同比也算"
+
+[[indicator]]
+key = "人民币存款余额增速"
+group = "信贷"
+kind = "growth"
+patterns = ["人民币(?:各项)?存款(?:余额)?"]
+names = ["人民币存款"]
+
+[[indicator]]
+key = "住户贷款"
+group = "信贷"
+kind = "flow"
+patterns = ["住户(?:部门)?贷款", "居民贷款"]
+not_before = ["其他"]
+also = [{ kind = "growth", patterns = ["住户(?:部门)?贷款(?!占)", "居民贷款"], not_before = ["其他"] }]
+regex = ["(?<!其他)住户(?:部门)?贷款[^。；]{0,30}(?:同比增长|增速为|末为|增速达)\\d"]
+note = "“住户贷款增速回落，3月末增速为20.0%”也算；“其他住户贷款”（除房贷以外）不算"
+
+[[indicator]]
+key = "个人住房贷款"
+group = "信贷"
+kind = "growth"
+patterns = ["个人(?:住房|购房)贷款余额", "个人(?:住房|购房)贷款(?!余额|）|[^，。；]{0,10}利率)"]
+not_before = ["不含"]
+also = [{ kind = "flow", patterns = ["个人住房贷款(?!）|[^，。；]{0,10}利率)"] }]
+note = "余额增速或新增同比；利率的变化不算，“住户消费贷款（不含个人住房贷款）”不算"
+
+[[indicator]]
+key = "房地产贷款"
+group = "信贷"
+kind = "growth"
+patterns = ["房地产贷款(?:余额)?"]
+
+[[indicator]]
+key = "企业中长期贷款"
+group = "信贷"
+kind = "flow"
+patterns = ["中长期贷款(?:比年初)?增加", "新增中长期贷款"]
+also = [{ kind = "growth", patterns = ["企(?:（事）)?业(?:单位)?中长期贷款"] }]
+note = "全部中长期贷款的新增同比也算（2019Q1“新增中长期贷款4.0万亿元，同比多增2096亿元”）"
+
+[[indicator]]
+key = "制造业中长期贷款"
+group = "信贷"
+kind = "growth"
+patterns = ["制造业中长期贷款(?:余额)?"]
+not_before = ["技术"]
+
+[[indicator]]
+key = "普惠小微贷款"
+group = "信贷"
+kind = "growth"
+patterns = ["普惠小微(?:企业)?贷款(?:余额)?"]
+names = ["普惠小微贷款"]
+
+[[indicator]]
+key = "绿色贷款"
+group = "信贷"
+kind = "growth"
+patterns = ["绿色贷款(?:余额)?"]
+names = ["绿色贷款"]
+
+[[indicator]]
+key = "涉农贷款"
+group = "信贷"
+kind = "growth"
+patterns = ["涉农贷款(?:余额)?"]
+not_before = ["信用社"]
+names = ["涉农贷款"]
+
+[[indicator]]
+key = "一般贷款加权平均利率"
+group = "信贷"
+kind = "level"
+patterns = ["一般贷款加权平均利率"]
+
+[[indicator]]
+key = "超额准备金率"
+group = "信贷"
+kind = "level"
+patterns = ["超额(?:存款)?准备金率", "超储率"]
+
+# ---------------- 汇率、跨境 ----------------
+[[indicator]]
+key = "CFETS指数涨跌"
+group = "汇率跨境"
+kind = "level"
+regex = ["CFETS[^。；]{0,80}(?:升值|贬值|上涨|下跌|上升|下降|上行|下行)\\D{0,4}\\d"]
+note = "多写“较上年末升值5.1%”；“全年下行6.05%”“分别贬值1.88%”这样不写基准的也算"
+
+[[indicator]]
+key = "有效汇率"
+group = "汇率跨境"
+kind = "level"
+regex = ["有效汇率[^。；]{0,30}(?:升值|贬值)[^，。；]{0,6}\\d"]
+
+[[indicator]]
+key = "境外动用人民币余额"
+group = "汇率跨境"
+kind = "level"
+patterns = ["动用人民币余额"]
+
+[[indicator]]
+key = "跨境人民币收付同比"
+group = "汇率跨境"
+kind = "growth"
+patterns = ["跨境人民币[^，。；]{0,16}(?:收付|结算)[^，。；]{0,10}", "人民币跨境收付[^，。；]{0,10}"]
+
+# ---------------- 就业 ----------------
+[[indicator]]
+key = "城镇调查失业率"
+group = "就业"
+kind = "level"
+patterns = ["城镇调查失业率"]
+regex = ["城镇调查失业率[^。；]{0,60}(?:为|均值)[^，。；]{0,6}\\d"]
+
+[[indicator]]
+key = "城镇新增就业"
+group = "就业"
+kind = "level"
+patterns = ["城镇新增就业"]
+
+# ---------------- 房地产 ----------------
+[[indicator]]
+key = "房屋新开工面积"
+group = "房地产"
+kind = "growth"
+patterns = ["房屋新开工面积"]
+
+[[indicator]]
+key = "商品房销售面积"
+group = "房地产"
+kind = "growth"
+patterns = ["商品房销售面积", "商品房累计销售面积"]
+regex = ["商品房销售面积[^，。；]{0,12}持平", "商品房销售额(?:和|与|、)(?:商品房)?销售面积[^，。；]{0,16}\\d",
+         "实现商品房销售[\\d.]+[万亿]*平方米，同比(?:增长|下降)\\d"]
+note = "“持平”算报了；“销售额和销售面积分别……”的并列写法也算；2012Q4 写“共实现商品房销售11.13亿平方米，同比增长1.8%”，2009–2010 年写“累计销售面积”"
+
+[[indicator]]
+key = "商品房销售额"
+group = "房地产"
+kind = "growth"
+patterns = ["商品房销售额", "商品房累计销售额"]
+regex = ["商品房(?:累计)?销售面积[^。]{0,40}[，；](?:商品房)?(?:累计)?销售额[^，。；]{0,14}(?:，同比)?(?:(?:增长|下降)[^，。；\\d]{0,4}\\d|持平)",
+         "商品房销售面积(?:和|与|、)(?:商品房)?销售额(?!的)[^，。；]{0,16}\\d"]
+note = "“商品房销售面积同比基本持平，销售额同比增长6.5%”这样省略“商品房”的并列写法也算"

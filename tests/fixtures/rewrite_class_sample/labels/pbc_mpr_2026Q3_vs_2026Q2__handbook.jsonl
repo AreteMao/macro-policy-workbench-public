@@ -1,0 +1,10 @@
+{"annotator":"human:handbook","series":"pbc_mpr","period":"2026Q3","base_period":"2026Q2","against":"prev","comparison_id":1387,"aligner":"align_v6","guide":"f8f07d82","run":"rewrite_class_sample","batch":"2026Q3__handbook","created":"2026-11-23T12:00:00+00:00"}
+{"group":"748>163","sentence_type":"已做事项","label":"rewording","where":[],"direction":null,"flip":null,"basis":"只删连接词“此外，”","confidence":"high"}
+{"group":"1054>422+423","sentence_type":"形势判断","label":"structural","where":[],"direction":null,"flip":null,"basis":"拆成两句，判断没变，只是拆分和概括","confidence":"high"}
+{"group":"747>156","sentence_type":"已做事项","label":"replaced","where":[],"direction":null,"flip":null,"basis":"不是同一个工具","confidence":"high"}
+{"group":"954>352+353","sentence_type":"已做事项","label":"replaced","where":[],"direction":null,"flip":null,"basis":"换成另一份文件","confidence":"high"}
+{"group":"1191>563","sentence_type":"政策表述","label":"substantive","where":["目标"],"direction":"看不出","flip":null,"basis":"货币政策的重要考量少了一项，别句没有接住","confidence":"high"}
+{"group":"741+742>151","sentence_type":"已做事项","label":"substantive","where":["工具措施"],"direction":"看不出","flip":null,"basis":"合并，主要操作品种期限切换为隔夜","confidence":"high"}
+{"group":"734+735>150","sentence_type":"已做事项","label":"uncertain","where":[],"direction":null,"flip":null,"basis":"净买入改为开展操作，看不出是否有买有卖","confidence":"low"}
+{"group":"917>314+315","sentence_type":"数据叙述","label":"substantive","where":["数据口径"],"direction":"看不出","flip":"存单利率相对Shibor，低 → 高","basis":"同一比较方向相反，一句拆成两句","confidence":"high"}
+{"group":"1116>484+485","sentence_type":"数据叙述","label":"structural","where":[],"direction":null,"flip":null,"basis":"拆成两句，非税收入的增速还在","confidence":"high"}

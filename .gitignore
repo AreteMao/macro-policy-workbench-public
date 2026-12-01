@@ -1,0 +1,58 @@
+# ---- 密钥与本机环境（绝不进 git）----
+.env
+.env.*
+!.env.example
+.envrc
+.pgpass
+*.pem
+*.key
+*.p12
+*.pfx
+id_rsa*
+id_ed25519*
+credentials*.json
+service-account*.json
+# Claude Code / 编辑器的本机设置
+.claude/settings.local.json
+.idea/
+.vscode/
+
+# ---- 虚拟环境 ----
+.venv/
+.venv-lint/
+.venv-mineru/
+
+# ---- 数据、导出与大文件（原始数据在 ~/PolicyData，不在仓库里）----
+exports/
+PolicyData/
+blobs/
+*.pdf
+*.dump
+*.pgdump
+*.backup
+*.sql.gz
+*.sql.zst
+*.parquet
+*.npy
+*.npz
+*.pkl
+*.zip
+*.tar
+*.tar.gz
+*.7z
+# rag/output 下由程序从库里渲染、可随时重建的文件（reports/ 是 Agent 写的分析报告，保留）
+rag/output/docs/
+rag/output/excerpts/
+rag/output/compare/
+
+# ---- 缓存与运行时文件 ----
+__pycache__/
+*.pyc
+.ruff_cache/
+.pytest_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+*.log
+.mineru-service.lock
+.DS_Store

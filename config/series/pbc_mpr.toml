@@ -1,0 +1,7 @@
+# 系列定义：同一系列的各期按期间排列，跨期对比、缺期检查都以它为单位。
+# 来源配置（config/sources/*.toml）用 series_code 指向这里。
+code = "pbc_mpr"                # 必须与文件名一致；写入 doc_series.code
+name = "中国货币政策执行报告"
+frequency = "quarterly"         # quarterly / monthly / annual / irregular
+# 这个系列跑哪些分析。重点表述匹配（phrases）对所有系列都做，不用写
+analysis = ["align", "orientation"]

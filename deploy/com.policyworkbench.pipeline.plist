@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- 本机定时跑日常流水线（拉取云端抓到的新文件 → 入库 → 解析 → 分析）。
+     安装：把两处 REPO 换成仓库的绝对路径、HOME 换成你的主目录，然后
+       cp deploy/com.policyworkbench.pipeline.plist ~/Library/LaunchAgents/
+       launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/com.policyworkbench.pipeline.plist
+     卸载：launchctl bootout gui/$(id -u)/com.policyworkbench.pipeline
+     电脑睡眠时错过的那一次，唤醒后会补跑一次。 -->
+<plist version="1.0">
+<dict>
+    <key>Label</key>
+    <string>com.policyworkbench.pipeline</string>
+    <key>ProgramArguments</key>
+    <array>
+        <string>REPO/.venv/bin/python</string>
+        <string>REPO/pipeline.py</string>
+    </array>
+    <key>WorkingDirectory</key>
+    <string>REPO</string>
+    <key>StartCalendarInterval</key>
+    <dict>
+        <key>Minute</key>
+        <integer>40</integer>          <!-- 每小时第 40 分；云端在第 17 分抓 -->
+    </dict>
+    <key>StandardOutPath</key>
+    <string>HOME/PolicyData/logs/pipeline.log</string>
+    <key>StandardErrorPath</key>
+    <string>HOME/PolicyData/logs/pipeline.log</string>
+    <key>EnvironmentVariables</key>
+    <dict>
+        <key>PATH</key>
+        <string>/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin</string>
+    </dict>
+</dict>
+</plist>

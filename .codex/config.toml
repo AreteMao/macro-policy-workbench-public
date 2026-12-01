@@ -1,0 +1,10 @@
+[mcp_servers.policy]
+command = "/path/to/宏观政策工作台/.venv/bin/python"
+args = [
+    "-m",
+    "rag.mcp_server",
+]
+
+[mcp_servers.policy.env]
+PYTHONPATH = "/path/to/宏观政策工作台"
+POLICY_DB = "policydb"

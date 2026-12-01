@@ -1,0 +1,10 @@
+requests==2.34.2
+beautifulsoup4==4.15.0
+psycopg[binary]==3.3.8
+jieba==0.42.1
+rapidfuzz==3.14.6
+pypdfium2==5.15.2
+numpy==2.5.4
+scipy==1.18.1
+scikit-learn==1.9.1
+mcp==2.3.0

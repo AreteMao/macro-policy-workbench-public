@@ -1,0 +1,7 @@
+{
+  "model": "deepseek-flash",
+  "base_url": "https://api.deepseek.com",
+  "temperature": 0,
+  "batch": 10,
+  "guideline_sha256": "107ae294005674088f32125b123c2f41ac17101de8fdcc0a1a1d95979536897d"
+}

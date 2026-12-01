@@ -1,0 +1,54 @@
+# 人民银行 · 中央银行各项工具操作情况（月度，详情页里只有一张表）
+
+code = "pbc_ops"
+name = "人民银行-中央银行各项工具操作情况"
+channel = "官网栏目"
+base_url = "https://www.pbc.gov.cn"
+allowed_hosts = ["www.pbc.gov.cn"]
+series_code = "pbc_ops"                   # 对应 config/series/pbc_ops.toml
+min_interval_seconds = 3
+
+[list]
+urls = ["https://www.pbc.gov.cn/zhengcehuobisi/125207/125213/5727710/index.html"]
+item_selector = "td:has(> font.newslist_style)"
+link_selector = "a[istitle=true]"
+date_selector = "span.hui12"
+title_pattern = '^\d{4}年\d{1,2}月中央银行各项工具流动性投放情况$'
+# 现在一页列完；条目多了以后会分页，写法与例会栏目相同
+next_selector = "a.pagingNormal"
+next_text = "下一页"
+next_attr = "tagname"
+
+[document]
+text_from = "html"
+body_selector = "#zoom"
+doc_type = "统计数据"
+level = "中央"
+issuers = ["中国人民银行"]
+title_pattern = '(?P<year>\d{4})年(?P<month>\d{1,2})月中央银行各项工具流动性投放情况'   # 月度期间，如 2026M10
+published_meta = "PubDate"
+
+# 数值表：详情页里唯一的一张表 → operation_stat。版式与下面不符时不入库并报错
+[table]
+header = ["工具类型", "工具名称", "投放", "回笼", "净投放"]
+unit = "亿元"
+# 口径一直没变的工具，名称原样入库
+tools = [
+    "调整法定存款准备金率",
+    "常备借贷便利（SLF）",
+    "中期借贷便利（MLF）",
+    "抵押补充贷款（PSL）",
+    "其他结构性货币政策工具",
+    "公开市场国债买卖",
+    "中央国库现金管理",
+]
+
+# 口径变过的工具：逆回购一直是两行，但两行之间的划分换过三次，单看某一行跨期不可比。
+#   2025年5–10月     短期逆回购        / 买断式逆回购
+#   2025年11月–2026年7月  7天期逆回购       / 其他期限逆回购
+#   2026年8–9月      隔夜、7天期逆回购  / 其他期限逆回购
+#   2026年10月起     隔夜逆回购        / 其他期限逆回购
+# 归到同一个 tool_group，跨期比较时按组把两行相加。
+# 注意：“两行相加在各口径下都等于全部逆回购”是按表格结构推断的，央行没有给出口径说明。
+[table.groups]
+"逆回购" = ["短期逆回购", "买断式逆回购", "7天期逆回购", "隔夜、7天期逆回购", "隔夜逆回购", "其他期限逆回购"]

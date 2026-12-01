@@ -1,0 +1,7 @@
+code = "pbc_ops"
+name = "中央银行各项工具流动性投放情况"
+frequency = "monthly"
+# 纯数字表，没有句子：不做对比和时间指向，数值进 operation_stat 表
+analysis = []
+# 永久不切块、不向量化：数字表做语义检索没有意义，查数用 operation_summary / current_operation_stat
+chunk = false

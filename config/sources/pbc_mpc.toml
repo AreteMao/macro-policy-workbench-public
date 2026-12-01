@@ -1,0 +1,40 @@
+# 人民银行 · 货币政策委员会例会信息（新闻稿，正文在网页里，没有附件）
+
+code = "pbc_mpc"
+name = "人民银行-货币政策委员会例会"
+channel = "官网栏目"
+base_url = "https://www.pbc.gov.cn"
+allowed_hosts = ["www.pbc.gov.cn"]
+series_code = "pbc_mpc"                   # 对应 config/series/pbc_mpc.toml
+min_interval_seconds = 3
+
+[list]
+urls = ["https://www.pbc.gov.cn/zhengcehuobisi/125207/3870933/3870936/index.html"]
+item_selector = "td:has(> font.newslist_style)"
+link_selector = "a[istitle=true]"
+date_selector = "span.hui12"
+title_pattern = '^中国人民银行货币政策委员会召开\d{4}年第[一二三四]季度例会$'   # 排除“例会召开时间（1997年至今）”
+# 翻页：下一页的地址写在链接的 tagname 属性里；最后一页的“下一页”没有 pagingNormal 这个 class
+next_selector = "a.pagingNormal"
+next_text = "下一页"
+next_attr = "tagname"
+
+# 解析阶段：正文在详情页里
+[document]
+text_from = "html"                        # 正文取自详情页的正文容器，不经 MinerU
+body_selector = "#zoom"
+doc_type = "新闻稿"
+level = "中央"
+issuers = ["中国人民银行"]
+title_pattern = '(?P<year>\d{4})年第(?P<quarter>[一二三四])季度例会'
+published_meta = "PubDate"
+# 开会日期（写入 document.issued_date），只在首段里找。原文多不写年份，按“不晚于发布日期的最近一次”补。
+# 2018 年第一季度以前和个别期（2022Q1）只写“日前 / 近日召开”，没有日期。
+issued_pattern = [
+    '例会于?(?:(?P<year>\d{4})年)?(?P<month>\d{1,2})月(?P<day>\d{1,2})日',   # ……例会于9月19日召开 / 例会4月12日在北京召开
+    '^(?P<year>\d{4})年(?P<month>\d{1,2})月(?P<day>\d{1,2})日，',             # 2019年12月27日，……例会在北京召开
+]
+# 首句的固定格式（质量检查用）：年、季度要与标题解析出的期间一致。届次从 2018 年第二季度起才写
+first_sentence_pattern = '货币政策委员会(?P<year>\d{4})年第(?P<quarter>[一二三四])季度(?:（总第\d+次）)?例会'
+[document.attr_patterns]
+meeting_no = '总第(\d+)次'                 # 届次，写入 document.attrs，质量检查用它核对有没有漏期

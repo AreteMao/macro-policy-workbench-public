@@ -1,0 +1,14 @@
+code = "pbc_mpc"
+name = "货币政策委员会例会新闻稿"
+frequency = "quarterly"
+# 跨期对比照常做（句子已向量化）。配对模型是在执行报告上训练的，例会上的效果只做过抽查，见 analysis/README.md。
+# 时间指向暂不做：规则依赖章节标题，例会新闻稿没有章节。
+# 表述时间线：python -m analysis.phrases --timeline --series pbc_mpc --everywhere
+analysis = ["align"]
+
+# 跨期对比里重要性记 0 的句式（默认不显示，--data 可看）：文末的主持 / 出席、请假、列席名单
+low_weight_patterns = [
+    '^本次会议由.*(主持|召集)',
+    '因公务?请假。$',
+    '负责同志列席了?会议。$',
+]
